@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID
+from xml.etree import ElementTree
 
 from fastapi import APIRouter, Depends, Request, Response, status
 from fastapi.responses import HTMLResponse
@@ -141,11 +142,31 @@ async def display_analysis(
 def workspace_context(configuration: dict | None = None) -> dict:
     configuration = configuration or {}
     settings = configuration.get("settings", {})
+    xml_dir = Path(__file__).parent / "xml"
+    options = ElementTree.parse(xml_dir / "settings.xml").getroot()
+    clinical = ElementTree.parse(xml_dir / "breast_clinical_filters.xml").getroot()
+
+    def definition(root, path):
+        element = root.find(path)
+        return {
+            "name": element.findtext("name"),
+            "selected": element.get("selected") == "selected",
+            "values": [
+                {
+                    "id": value.findtext("id"),
+                    "name": value.findtext("name"),
+                    "selected": value.get("selected") == "selected",
+                }
+                for value in element.findall("values/value")
+            ],
+        }
+
     return {
-        "variables": ("histology", "stage", "grade"),
-        "selected_filters": {
-            item["variable"]: item["values"] for item in configuration.get("filters", [])
-        },
-        "grouping": settings.get("grouping", {}).get("variable", "grade"),
+        "survival": definition(clinical, "./event[@id='surv']"),
+        "threshold": definition(options, ".//filter[@id='follow_up_threshold']"),
+        "proportion": definition(options, ".//filter[@id='show_proportion_at_survival']"),
+        "cox": definition(options, ".//filter[@id='cox_regression']"),
+        "cohort": definition(clinical, ".//filter[@id='cohort']"),
+        "grouping": settings.get("grouping", {}).get("variable"),
         "follow_up_limit": settings.get("follow_up_limit"),
     }

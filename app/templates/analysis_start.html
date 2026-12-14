@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="analysis-layout">
-  <div class="input-column">{% include '_analysis_form.html' %}</div>
+  <section class="card input-column" aria-labelledby="configuration-heading">
+    <div class="card-heading"><h2 id="configuration-heading">Analysis configuration</h2></div>
+    <div class="card-body">{% include '_analysis_form.html' %}</div>
+  </section>
   <section class="card results-card" aria-labelledby="results-heading">
     <div class="card-heading"><h2 id="results-heading">Analysis results</h2><span class="muted">Kaplan–Meier</span></div>
     <p id="stale-notice" class="stale-notice" hidden>Settings have changed. Run the analysis to update these results.</p>

@@ -35,6 +35,8 @@ docker compose up
 ```
 
 Compose builds the API image on each startup and reuses cached layers where possible.
+The image compiles NumPy with a baseline compatible with older x86-64 virtual CPUs;
+the initial build can take several minutes.
 Compose applies the results migration when it initializes a fresh results database.
 The API readiness endpoint checks connectivity to the external source.
 
@@ -85,22 +87,10 @@ boundaries, design decisions, and current limitations.
 
 ## Analysis wireframe
 
-The analysis wireframe's dropdowns and radio controls
-are interactive, but Run analysis displays a wireframe notice without submitting data.
-Patient filters offer Histology (Breast invasive carcinoma (NST), Not malignant, Other),
-Stage (1–4), and Grade (1–4), each with a label beside a single-select dropdown.
-Histology labels are placeholders without verified source-code mappings. Saved result
-pages still display stored results; patient filter controls show wireframe defaults.
-The collapsible menu remembers your desktop preference.
-The results panel previews a static Kaplan-Meier chart with dummy analysis settings,
-patient filters, p value, hazard rate, and FDR. These illustrative values are independent
-of the form controls and are never saved or returned by the analysis API.
-
-The settings box offers overall/relapse free survival, follow-up thresholds from 2 to
-48 months (every 2 months, default All), and univariate/multivariate Cox regression.
-Relapse and Cox execution are not yet implemented, and month thresholds require
-confirmation of the source time unit before connecting the wireframe to analysis execution.
-Saved follow-up limits remain visible, including values outside the new option list.
+The analysis page displays survival, Cox regression, and cohort options from the XML
+configuration. Select one cohort to run Kaplan–Meier curves using the XML category conditions and labels.
+Cox regression, follow-up thresholds, and survival proportions are not available in the page.
+The survival time unit is unconfirmed; results show time without a unit.
 
 ## API usage
 
@@ -110,7 +100,7 @@ Create a Kaplan–Meier analysis with `POST /api/v1/analyses`, retrieve metadata
 `GET /api/v1/analyses/{id}`, retrieve the portable result artifact at
 `GET /api/v1/analyses/{id}/result`, and view the Jinja2 result page at `/analyses/{id}`.
 The analysis request supports `breast_clinical`, overall survival, clinical filters, and
-clinical grouping by `histology`, `stage`, or `grade`.
+clinical grouping using the cohort variables defined in the XML.
 
 ## Database details
 

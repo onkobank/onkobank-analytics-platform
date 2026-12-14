@@ -38,77 +38,46 @@
 
   const form = document.getElementById('analysis-form');
   if (!form) return;
-  const button = document.getElementById('run');
   const content = document.getElementById('results-content');
-  const status = document.getElementById('status');
-  const error = document.getElementById('error');
   const stale = document.getElementById('stale-notice');
-  let completedSettings = content.dataset.hasResults === 'true' ? JSON.stringify([...new FormData(form)]) : null;
+  const initialSettings = JSON.stringify([...new FormData(form)]);
   form.addEventListener('input', () => {
-    stale.hidden = completedSettings === null || completedSettings === JSON.stringify([...new FormData(form)]);
+    stale.hidden = content.dataset.hasResults !== 'true' ||
+      initialSettings === JSON.stringify([...new FormData(form)]);
   });
-  async function readResponse(response) {
-    if (!response.ok) {
-      let message = 'The analysis could not be completed. Please try again.';
-      try { const data = await response.json(); message = data.message || message; } catch (_) {}
-      throw new Error(message);
-    }
-    return response;
-  }
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (button.disabled || !form.reportValidity()) return;
-    const data = new FormData(form);
-    const limit = data.get('follow_up_limit');
-    let unsupportedSetting = '';
-    if (data.get('survival') !== 'os') {
-      unsupportedSetting = 'Relapse free survival is not available yet.';
-    } else if (data.get('cox_regression')) {
-      unsupportedSetting = 'Cox regression is not available yet. Reload the page to run Kaplan-Meier analysis without Cox regression.';
-    } else if (limit !== '') {
-      unsupportedSetting = 'Follow-up thresholds in months require confirmation of the source time unit. Select All to run the analysis.';
-    }
-    if (unsupportedSetting) {
-      error.textContent = unsupportedSetting;
-      error.hidden = false;
-      return;
-    }
-    if (limit !== '' && (!Number.isFinite(Number(limit)) || Number(limit) <= 0)) {
-      error.textContent = 'Follow-up limit must be greater than zero.'; error.hidden = false; return;
-    }
-    const submittedSettings = JSON.stringify([...data]);
-    const payload = {
-      analysis: 'kaplan_meier', dataset: 'breast_clinical',
-      filters: ['histology', 'stage', 'grade'].flatMap(variable => {
-        const values = data.getAll(variable).map(Number);
-        return values.length ? [{ variable, values }] : [];
-      }),
-      settings: { survival: data.get('survival'), follow_up_limit: limit === '' ? null : Number(limit),
-        grouping: { type: 'clinical', variable: data.get('grouping') } }
-    };
-    button.disabled = true; error.hidden = true;
-    status.textContent = 'Running analysis. This may take a moment…'; status.hidden = false;
-    document.querySelector('.results-card').setAttribute('aria-busy', 'true');
+    if (!form.reportValidity()) return;
+    const button = document.getElementById('run');
+    const error = document.getElementById('error');
+    const status = document.getElementById('status');
+    button.disabled = true;
+    error.hidden = true;
+    status.textContent = 'Running analysis…';
+    status.hidden = false;
     try {
-      const response = await readResponse(await fetch('/api/v1/analyses', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-      }));
+      const response = await fetch('/api/v1/analyses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          analysis: 'kaplan_meier', dataset: 'breast_clinical', filters: [],
+          settings: { survival: 'os', follow_up_limit: null,
+            grouping: { type: 'clinical', variable: new FormData(form).get('grouping') } }
+        })
+      });
+      if (!response.ok) {
+        const body = await response.json();
+        throw new Error(body.message || 'Analysis failed. Please try again.');
+      }
       const result = await response.json();
-      const resultUrl = new URL(result.links.display, window.location.origin);
-      if (resultUrl.origin !== window.location.origin) throw new Error('Unexpected result location.');
-      const fragmentUrl = new URL(resultUrl); fragmentUrl.searchParams.set('fragment', '1');
-      const fragment = await readResponse(await fetch(fragmentUrl));
-      content.innerHTML = await fragment.text();
-      content.dataset.hasResults = 'true'; completedSettings = submittedSettings;
-      stale.hidden = submittedSettings === JSON.stringify([...new FormData(form)]);
-      history.pushState({}, '', resultUrl.pathname);
+      const url = new URL(result.links.display, window.location.origin);
+      if (url.origin !== window.location.origin) throw new Error('Unexpected result location.');
+      window.location.assign(url.href);
     } catch (failure) {
-      error.textContent = failure.message || 'Unable to reach the analysis service. Please try again.';
+      error.textContent = failure.message || 'Unable to reach the analysis service.';
       error.hidden = false;
-    } finally {
-      button.disabled = false; status.hidden = true;
-      document.querySelector('.results-card').removeAttribute('aria-busy');
+      status.hidden = true;
+      button.disabled = false;
     }
   });
-  window.addEventListener('popstate', () => window.location.reload());
 })();

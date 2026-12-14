@@ -116,8 +116,7 @@ def test_saved_result_and_html_use_reader_artifact() -> None:
     assert page.status_code == 200
     assert "Grade 1" in page.text
     assert "<svg" in page.text
-    assert '<option value="grade" selected>' in page.text
-    assert '<select id="stage" name="stage">' in page.text
+    assert 'name="grouping" value="grade" required checked' in page.text
     assert "<svg" in fragment.text
     assert "<html" not in fragment.text
     assert 'id="analysis-form"' not in fragment.text
@@ -167,34 +166,21 @@ def test_start_workspace_and_static_assets_need_no_database() -> None:
         assert page.status_code == 200
         assert "OnkoBank" in page.text
         assert 'id="analysis-form"' in page.text
+        assert '<section class="card input-column" aria-labelledby="configuration-heading">' in page.text
+        assert '<h2 id="configuration-heading">Analysis configuration</h2>' in page.text
         assert 'id="results-content"' in page.text
-        assert "Demo results" in page.text
-        assert "Illustrative data only" in page.text
-        assert "Example Kaplan-Meier survival curves" in page.text
-        assert "0.012 per month" in page.text
-        assert "0.0032" in page.text
-        assert "0.0096" in page.text
-        for heading in ("demo-settings-heading", "demo-filters-heading", "demo-results-heading"):
-            assert f'id="{heading}"' in page.text
-        assert 'data-wireframe="true"' in page.text
-        histology = page.text.split('id="histology"', 1)[1].split("</select>", 1)[0]
-        assert re.findall(r'<option value="[^"]+">([^<]+)</option>', histology) == [
-            "Breast invasive carcinoma (NST)",
-            "Not malignant",
-            "Other",
+        for heading in ("Survival configuration", "Analysis configuration", "Filter for cohort"):
+            assert heading in page.text
+        assert 'name="show_proportion_at_survival" disabled' in page.text
+        assert 'name="cox_regression" value="univariate" checked' in page.text
+        assert 'name="cox_regression" value="multivariate"' in page.text
+        cohort = re.findall(r'name="grouping" value="([^"]+)"', page.text)
+        assert cohort == [
+            "histology", "stage", "grade", "tumor_size", "node_positive", "stage_t",
+            "stage_m", "age", "sex", "race", "diagnosis_year", "surgery", "chemotherapy",
+            "esr_status", "her2_status", "pgr_status",
         ]
-        for variable in ("stage", "grade"):
-            dropdown = page.text.split(f'id="{variable}"', 1)[1].split("</select>", 1)[0]
-            assert re.findall(r'<option value="(\d+)">', dropdown) == ["1", "2", "3", "4"]
-        assert "Dataset</span>" not in page.text
-        assert '<option value="os">Overall survival</option>' in page.text
-        assert '<option value="rfs">Relapse free survival</option>' in page.text
-        follow_up = page.text.split('id="follow-up"', 1)[1].split("</select>", 1)[0]
-        assert '<option value="" selected>All</option>' in follow_up
-        assert re.findall(r'<option value="(\d+)"', follow_up) == [
-            str(months) for months in range(2, 49, 2)
-        ]
-        for mode in ("univariate", "multivariate"):
-            assert f'type="radio" name="cox_regression" value="{mode}"' in page.text
+        assert 'type="submit"' in page.text
+        assert "Kaplan–Meier grouping is available." in page.text
         for asset in ("workspace.css", "workspace.js", "onkobank_logo_0.png"):
             assert client.get(f"/static/{asset}").status_code == 200

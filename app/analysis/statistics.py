@@ -46,7 +46,7 @@ def fit_kaplan_meier(
                 not math.isfinite(row.duration)
                 or row.duration < 0
                 or row.event not in (0, 1)
-                or row.group not in (1, 2, 3, 4)
+                or row.group not in (1, 2, 3, 4, 5)
         ):
             counts["excluded_invalid"] += 1
             continue

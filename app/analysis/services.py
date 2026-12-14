@@ -7,6 +7,7 @@ from app.analysis.domain import StoredAnalysis
 from app.analysis.repositories import AnalysisResultRepository, ClinicalDataRepository
 from app.analysis.schemas import AnalysisCreate
 from app.analysis.statistics import fit_kaplan_meier
+from app.analysis.cohorts import classify_observations
 
 
 class AnalysisNotFoundError(Exception):
@@ -26,9 +27,12 @@ class AnalysisService:
 
     async def create(self, request: AnalysisCreate) -> UUID:
         observations = await self._source_repository.load(request)
+        observations, labels = classify_observations(observations, request.settings.grouping.variable)
         artifact, counts, warnings = await asyncio.to_thread(
             fit_kaplan_meier, observations, request.settings.follow_up_limit
         )
+        for group in artifact["groups"]:
+            group["label"] = labels[int(group["value"])]
         analysis_id = uuid4()
         await self._result_repository.save(
             analysis_id,

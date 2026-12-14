@@ -10,6 +10,11 @@ class StrictModel(BaseModel):
 
 
 ClinicalVariable = Literal["histology", "stage", "grade"]
+CohortVariable = Literal[
+    "histology", "stage", "grade", "tumor_size", "node_positive", "stage_t", "stage_m",
+    "age", "sex", "race", "diagnosis_year", "surgery", "chemotherapy", "esr_status",
+    "her2_status", "pgr_status",
+]
 
 
 class ClinicalFilter(StrictModel):
@@ -28,7 +33,7 @@ class ClinicalFilter(StrictModel):
 
 class ClinicalGrouping(StrictModel):
     type: Literal["clinical"]
-    variable: ClinicalVariable
+    variable: CohortVariable
 
 
 class KaplanMeierSettings(StrictModel):

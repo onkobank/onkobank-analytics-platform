@@ -75,7 +75,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-          description: Unprocessable Content
+          description: Unprocessable Entity
         '503':
           content:
             application/json:
@@ -100,7 +100,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/AnalysisCreated'
         '422':
-          description: Unprocessable Content
+          description: Unprocessable Entity
           content:
             application/json:
               schema:
@@ -371,6 +371,19 @@ components:
           - histology
           - stage
           - grade
+          - tumor_size
+          - node_positive
+          - stage_t
+          - stage_m
+          - age
+          - sex
+          - race
+          - diagnosis_year
+          - surgery
+          - chemotherapy
+          - esr_status
+          - her2_status
+          - pgr_status
           title: Variable
       additionalProperties: false
       type: object
