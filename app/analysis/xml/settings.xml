@@ -1,0 +1,616 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<settings>
+	<km_options>
+		<filter id="follow_up_threshold" specialfilter="true">
+			<name style="font-weight: bold">Follow up threshold</name>
+			<input_type>select</input_type>
+			<style_class>myselect</style_class>
+			<values>
+				<value>
+					<id>false</id>
+					<name>all</name>
+				</value>
+				<value>
+					<id>2</id>
+					<name>2 months</name>
+				</value>
+				<value>
+					<id>4</id>
+					<name>4 months</name>
+				</value>
+				<value>
+					<id>6</id>
+					<name>6 months</name>
+				</value>
+				<value>
+					<id>12</id>
+					<name>12 months</name>
+				</value>
+				<value>
+					<id>18</id>
+					<name>18 months</name>
+				</value>
+				<value>
+					<id>24</id>
+					<name>24 months</name>
+				</value>
+				<value>
+					<id>30</id>
+					<name>30 months</name>
+				</value>
+				<value>
+					<id>36</id>
+					<name>36 months</name>
+				</value>
+				<value>
+					<id>48</id>
+					<name>48 months</name>
+				</value>
+				<value>
+					<id>60</id>
+					<name>60 months</name>
+				</value>
+				<value>
+					<id>120</id>
+					<name>120 months</name>
+				</value>
+				<value>
+					<id>180</id>
+					<name>180 months</name>
+				</value>
+				<value>
+					<id>240</id>
+					<name>240 months</name>
+				</value>
+			</values>
+			<tip position="after">Patients surviving over the selected follow-up threshold are not included in the generation of the Kaplan-Meier plot.</tip>
+		</filter>
+
+		<filter id="cutoff">
+			<name>Split patients by</name>
+			<input_type>radio</input_type>
+			<style_class>myselect</style_class>
+			<values>
+				<value selected="selected">
+					<id>cutoff_quartile</id>
+					<name></name>
+				</value>
+				<value>
+					<id>manual_cutoff</id>
+					<name>Use manual cutoff</name>
+				</value>
+				<value>
+					<id>auto</id>
+					<name>Auto select best cutoff</name>
+				</value>
+				<value>
+					<id>cutoff_trichotomization</id>
+					<name>Trichotomization</name>
+				</value>
+			</values>
+		</filter>
+
+		<filter id="quartile">
+			<name>Split patients by</name>
+			<input_type>select</input_type>
+			<style_class>myselect</style_class>
+			<values>
+				<value>
+					<id>false</id>
+					<name>--none--</name>
+				</value>
+				<value>
+					<id>25</id>
+					<name>lower quartile</name>
+				</value>
+				<value>
+					<id>33</id>
+					<name>lower tertile</name>
+				</value>
+				<value selected="selected">
+					<id>50</id>
+					<name>median</name>
+				</value>
+				<value>
+					<id>67</id>
+					<name>upper tertile</name>
+				</value>
+				<value>
+					<id>75</id>
+					<name>upper quartile</name>
+				</value>
+			</values>
+			<tip>By default, computation of the thresholds is performed exactly on patients included in the analysis.</tip>
+		</filter>
+
+		<filter id="manual_cutoff">
+			<name style="font-weight: bold">Use manual cutoff</name>
+			<input_type>checkbox</input_type>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+		</filter>
+
+		<filter id="trichotomization">
+			<name style="font-weight: bold">Trichotomization</name>
+			<input_type>select</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>false</id>
+					<name>--none--</name>
+				</value>
+				<value>
+					<id>33-66</id>
+					<name>T1 vs T3</name>
+				</value>
+				<value>
+					<id>25-75</id>
+					<name>Q1 vs Q4</name>
+				</value>
+			</values>
+			<tip>T1 vs T3: lower tercile vs upper tercile, Q1 vs Q4: lower quartile vs upper quartile</tip>
+		</filter>
+
+		<filter id="median_all">
+			<name>Compute median over entire dataset</name>
+			<input_type>checkbox</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+			<tip>When this checkbox is selected, computation of the median (upper/lower quartile) is not restricted to the selected subgroups.</tip>
+		</filter>
+
+		<filter id="meanprobe">
+			<name>Use mean expression of the selected probes</name>
+			<input_type>checkbox</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+			<tip>When this checkbox is selected, the analysis is computed using the mean expression of all selected probe sets. When this checkbox is not selected, the analysis is run on all probe sets independently.</tip>
+		</filter>
+
+		<filter id="probe_set_option">
+			<name>Probe set option</name>
+			<input_type>radio</input_type>
+			<style_class></style_class>
+			<values>
+				<value selected="selected">
+					<id>user_selected</id>
+					<name>user selected probe set</name>
+				</value>
+				<value>
+					<id>all_probe</id>
+					<name>all probe sets per gene</name>
+					<tip>When this checkbox is selected, the analysis is run on all available probe sets representing the selected gene.</tip>
+				</value>
+				<value>
+					<id>jetset</id>
+					<name><![CDATA[only <a href='https://services.healthtech.dtu.dk/service.php?jetset' target='_blank'>JetSet</a> best probe set]]></name>
+					<tip>Jetset selects the optimal probe set for each gene using a scoring method established to assess each probe set for specificity, coverage and degradation resistance.</tip>
+					<pubmed_link>http://www.ncbi.nlm.nih.gov/pubmed/22172014</pubmed_link>
+				</value>
+			</values>
+		</filter>
+
+		<filter id="save_as_tiff">
+			<name>Generate all plots in high-resolution</name>
+			<input_type value="true">checkbox</input_type>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+		</filter>
+
+		<filter id="invert_hr_below_1">
+			<name>Invert HR values below 1</name>
+			<input_type>checkbox</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+		</filter>
+
+		<filter id="manual_cutoff_value">
+			<name style="font-weight: bold">Use manual cutoff</name>
+			<input_type>text</input_type>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+			<tip>The manually entered cutoff value will be included in the low expression cohort.</tip>
+		</filter>
+
+		<filter id="auto_cutoff">
+			<name>Auto select best cutoff</name>
+			<input_type>select</input_type>
+			<style_class>myselect</style_class>
+			<values>
+				<value>
+					<id>all_unique</id>
+					<name>expression values</name>
+				</value>
+				<value selected="selected">
+					<id>percentile_unique</id>
+					<name>percentiles</name>
+				</value>
+			</values>
+			<tip>When this checkbox is selected, all possible cutoff values between the lower and upper quartiles are computed, and the best performing threshold is used as a cutoff. The results page will display the False Discovery Rate in addition to the p-value.</tip>
+			<pubmed_link>https://pubmed.ncbi.nlm.nih.gov/34309564/</pubmed_link>
+		</filter>
+
+		<filter id="corr_spearman">
+			<name>Compute Spearman correlation</name>
+			<input_type>checkbox</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+		</filter>
+
+		<filter id="corr_pearson">
+			<name>Compute Pearson correlation</name>
+			<input_type>checkbox</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+		</filter>
+
+		<filter id="censore_at_threshold" selected="selected">
+			<name>Censore at threshold</name>
+			<input_type>checkbox</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+			<tip position="after">When this checkbox is selected, patients surviving over the selected threshold are censored instead of excluded.</tip>
+		</filter>
+
+		<filter id="export_data_as_txt">
+			<name>Export plot data as text</name>
+			<input_type>checkbox</input_type>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+		</filter>
+
+		<filter id="more_genes_param">
+			<name style="font-weight: bold">Enter more genes</name>
+			<input_type>radio</input_type>
+			<style_class></style_class>
+			<values>
+				<value selected="selected">
+					<id>gene_list</id>
+					<name>Use list of genes</name>
+				</value>
+				<value>
+					<id>mean_expression_of_genes</id>
+					<name>Use mean expression of selected genes</name>
+				</value>
+				<value>
+					<id>ratio_of_genes</id>
+					<name>Use ratio of two genes</name>
+				</value>
+				<value>
+					<id>filter_by_median_expression</id>
+					<name>Filter by median expression</name>
+				</value>
+			</values>
+		</filter>
+        
+        <filter id="filter_by_median_expression_relation">
+            <name>Below/above</name>
+            <input_type>radio</input_type>
+            <values>
+                <value selected="selected">
+                    <id>above</id>
+                    <name>high</name>
+                </value>
+                <value>
+                    <id>below</id>
+                    <name>low</name>
+                </value>
+            </values>
+        </filter>
+
+		<filter id="cox_regression" specialfilter="true">
+			<name>Cox regression</name>
+			<input_type>radio</input_type>
+			<values>
+				<value selected="selected">
+					<id>univariate</id>
+					<name>univariate</name>
+					<tip>Cox regression is performed to compute the HR and the p value. The results will be displayed within the Kaplan-Meier plot.</tip>
+				</value>
+				<value>
+					<id>multivariate</id>
+					<name>multivariate</name>
+					<tip>Cox multivariate analysis using the selected clinical parameters will be used to compute the HR and the p value and the results will be displayed in a new table. The Kaplan-Meier plot will show the results of the univariate analysis.</tip>
+				</value>
+			</values>
+		</filter>
+
+			<filter id="surv_time_type">
+				<name></name>
+				<input_type>select</input_type>
+				<style_class></style_class>
+				<values>
+					<value>
+						<id>days</id>
+						<name>days</name>
+					</value>
+					<value selected="selected">
+						<id>weeks</id>
+						<name>weeks</name>
+					</value>
+					<value>
+						<id>months</id>
+						<name>months</name>
+					</value>
+					<value>
+						<id>years</id>
+						<name>years</name>
+					</value>
+				</values>
+				<tip>Select unit of time.</tip>
+			</filter>
+			<filter id="propcheck" specialfilter="true" watermark="true" selected="selected">
+				<name>Check proportional hazards assumption</name>
+				<input_type>checkbox</input_type>
+				<style_class></style_class>
+				<values>
+					<value>
+						<id>true</id>
+					</value>
+				</values>
+				<tip position="aftername">Test the proportional hazards assumption for a Cox regression model using the coxph function.</tip>
+			</filter>
+			<filter id="propcheck_allways" specialfilter="true">
+				<name style="padding-left: 20px">force proportionality assumption</name>
+				<input_type>checkbox</input_type>
+				<style_class>with_tab</style_class>
+				<values>
+					<value>
+						<id>propcheck_allways</id>
+					</value>
+				</values>
+				<tip position="aftername">The proportionality assumption is computed for sample numbers below 200 by default. Select this checkbox to check the assumption for any sample number.</tip>
+			</filter>
+			<filter id="use_variable_for_cohorts" specialfilter="true">
+				<name>Use variable for cohort selection</name>
+				<input_type>checkbox</input_type>
+				<style_class></style_class>
+				<values>
+					<value>
+						<id>true</id>
+					</value>
+				</values>
+				<tip position="aftername">In case only two values are present in the variable column, then these two will be used to designate the cohorts.</tip>
+			</filter>
+    </km_options>
+
+	<show_options>
+		<filter id="show_median" selected="selected">
+			<name>Show cutoff value used in analysis</name>
+			<input_type>hidden</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+		</filter>
+		<filter id="show_minmax" selected="selected">
+			<name>Show probe expression range</name>
+			<input_type>hidden</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+		</filter>
+		<filter id="show_beeswarm">
+			<name>Plot beeswarm graph of probe distribution</name>
+			<input_type>checkbox</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+			<tip>Beeswarm is capable to visualize gene expression as non-overlapping points in a one-dimensional scatter plot.</tip>
+		</filter>
+		<filter id="show_proportion_at_survival" selected="selected">
+			<name>Show proportion surviving at 12/24/60/120 months</name>
+			<input_type value="true">checkbox</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+		</filter>
+		<filter id="show_backward_reference">
+			<name>Backward reference</name>
+			<input_type value="true">checkbox</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+			<tip>Display list of datasets delivering samples for the final analysis.</tip>
+		</filter>
+		<filter id="show_median_of_survival" selected="selected">
+			<name>Compute median survival</name>
+			<input_type value="true">checkbox</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+			<tip position="after">Median survival will be computed only in case both cohorts reach a median survival. Upper quartile survival will be computed in the remaining cases.</tip>
+		</filter>
+		<filter id="show_plot_line_thickness">
+			<name>Plot line thickness</name>
+			<input_type>select</input_type>
+			<style_class>myselect-shorter</style_class>
+			<values>
+				<value>
+					<id>1</id>
+					<name>1 px</name>
+				</value>
+				<value selected="selected">
+					<id>2</id>
+					<name>2 px</name>
+				</value>
+				<value>
+					<id>3</id>
+					<name>3 px</name>
+				</value>
+			</values>
+		</filter>
+		<filter id="show_plot_text_bold">
+			<name>Plot text format</name>
+			<input_type>select</input_type>
+			<style_class>myselect-shorter</style_class>
+			<values>
+				<value>
+					<id>1</id>
+					<name>regular</name>
+				</value>
+				<value>
+					<id>2</id>
+					<name>bold</name>
+				</value>
+			</values>
+		</filter>
+		<filter id="show_plot_text_size">
+			<name>Plot text size</name>
+			<input_type>select</input_type>
+			<style_class>myselect-shorter</style_class>
+			<values>
+				<value>
+					<id>1</id>
+					<name>normal</name>
+				</value>
+				<value selected="selected">
+        			<id>1.5</id>
+					<name>large</name>
+				</value>
+				<value>
+					<id>2</id>
+					<name>huge</name>
+				</value>
+			</values>
+		</filter>
+		<filter id="show_plot_custom_main_title">
+			<name>Plot title</name>
+			<input_type>text</input_type>
+			<style_class>myselect-shorter</style_class>
+			<values>
+				<value>
+					<id>1</id>
+					<name>normal</name>
+				</value>
+			</values>
+		</filter>
+		<filter id="show_plot_pvalue_position">
+			<name>P-value position</name>
+			<input_type>select</input_type>
+			<style_class>myselect-shorter</style_class>
+			<values>
+				<value>
+					<id>topright</id>
+					<name>top right</name>
+				</value>
+				<value>
+					<id>bottomright</id>
+					<name>bottom right</name>
+				</value>
+			</values>
+		</filter>
+		<filter id="show_plot_legend_position">
+			<name>Legend position</name>
+			<input_type>select</input_type>
+			<style_class>myselect-shorter</style_class>
+			<values>
+				<value>
+					<id>bottomleft</id>
+					<name>bottom left</name>
+				</value>
+				<value>
+					<id>topright</id>
+					<name>top right</name>
+				</value>
+			</values>
+		</filter>
+		<filter id="show_number_at_risk" selected="selected">
+			<name>Show number at risk table</name>
+			<input_type value="true">checkbox</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+		</filter>
+		<filter id="hide_censoring_ticks">
+			<name>Hide censoring ticks</name>
+			<input_type value="true">checkbox</input_type>
+			<style_class></style_class>
+			<values>
+				<value>
+					<id>true</id>
+				</value>
+			</values>
+		</filter>
+		<filter id="show_color_palette">
+			<name>Color palette</name>
+			<input_type>select</input_type>
+			<style_class>myselect-longer</style_class>
+			<values>
+				<value>
+					<id>npg</id>
+					<name>Nature Publishing Group colors</name>
+				</value>
+				<value>
+					<id>aaas</id>
+					<name>AAAS colors</name>
+				</value>
+				<value>
+					<id>lancet</id>
+					<name>Lancet colors</name>
+				</value>
+				<value>
+					<id>rainbow</id>
+					<name>Rainbow colors</name>
+				</value>
+			</values>
+		</filter>
+	</show_options>
+</settings>

@@ -1,0 +1,759 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<analysis xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="../../../kmplot_commons/xsd/filters-academic.xsd">
+    <cancer>breast_clinical</cancer>
+    <exprtable></exprtable>
+    <clintable>breast_clinical_clin</clintable>
+    <details_table>breast_clinical_details_km</details_table>
+    <script>KaplanMeierAnalysisMain.R</script>
+    <details>
+        <detail>surv</detail>
+        <detail>follow_up_threshold</detail>
+        <detail>all_filter</detail>
+        <detail constant="true">censore_at_threshold</detail>
+    </details>
+    <settings>
+    </settings>
+
+    <surv_time_type>months</surv_time_type>
+
+    <event id="surv">
+        <name style="font-weight: bold">Survival</name>
+        <input_type>select</input_type>
+        <style_class>myselect</style_class>
+        <values>
+            <value>
+                <id>0</id>
+                <name>OS</name>
+                <filterDB>os_event > -1 and os_time > -1</filterDB>
+                <eventPrefix>os</eventPrefix>
+            </value>
+        </values>
+        <tip>OS: Overall Survival</tip>
+    </event>
+    <filters>
+        <filter id="cox_regression" specialfilter="true">
+            <name>Cox regression</name>
+            <input_type>radio</input_type>
+            <values>
+                <value selected="selected">
+                    <id>univariate</id>
+                    <name>univariate</name>
+                    <tip>Cox regression is performed to compute the HR and the p value. The results will be displayed within the Kaplan-Meier plot.</tip>
+                </value>
+                <value>
+                    <id>multivariate</id>
+                    <name>multivariate</name>
+                    <tip>Cox multivariate analysis using the selected clinical parameters will be used to compute the HR and the p value and the results will be displayed in a new table. The Kaplan-Meier plot will show the results of the univariate analysis.</tip>
+                </value>
+            </values>
+        </filter>
+
+        <filter id="cohort" specialfilter="true">
+            <name>Cohort</name>
+            <input_type>radio</input_type>
+            <values>
+                <value>
+                    <id>histology</id>
+                    <name>Histology</name>
+                </value>
+                <value>
+                    <id>stage</id>
+                    <name>Stage</name>
+                </value>
+                <value>
+                    <id>grade</id>
+                    <name>Grade</name>
+                </value>
+                <value>
+                    <id>tumor_size</id>
+                    <name>Size (mm)</name>
+                </value>
+                <value>
+                    <id>node_positive</id>
+                    <name>Nodal status</name>
+                </value>
+                <value>
+                    <id>stage_t</id>
+                    <name>Stage T</name>
+                </value>
+                <value>
+                    <id>stage_m</id>
+                    <name>Stage M</name>
+                </value>
+                <value>
+                    <id>age</id>
+                    <name>Age</name>
+                </value>
+                <value>
+                    <id>sex</id>
+                    <name>Sex</name>
+                </value>
+                <value>
+                    <id>race</id>
+                    <name>Race</name>
+                </value>
+                <value>
+                    <id>diagnosis_year</id>
+                    <name>Diagnosis year</name>
+                </value>
+                <value>
+                    <id>surgery</id>
+                    <name>Surgery</name>
+                </value>
+                <value>
+                    <id>chemotherapy</id>
+                    <name>Chemotherapy</name>
+                </value>
+                <value>
+                    <id>esr_status</id>
+                    <name>ESR status</name>
+                </value>
+                <value>
+                    <id>her2_status</id>
+                    <name>HER2 status</name>
+                </value>
+                <value>
+                    <id>pgr_status</id>
+                    <name>PGR status</name>
+                </value>
+            </values>
+        </filter>
+
+        <filter id="histology">
+            <name>Histology</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>Infiltrating ductal carcinoma</name>
+                    <filterDB>histology = 1</filterDB>
+                </value>
+                <value>
+                    <id>2</id>
+                    <name>Lobular carcinoma</name>
+                    <filterDB>histology = 2</filterDB>
+                </value>
+                <value>
+                    <id>3</id>
+                    <name>Mucinous adenocarcinoma</name>
+                    <filterDB>histology = 3</filterDB>
+                </value>
+                <value>
+                    <id>4</id>
+                    <name>Tubular adenocarcinoma</name>
+                    <filterDB>histology = 4</filterDB>
+                </value>
+                <value>
+                    <id>5</id>
+                    <name>Other</name>
+                    <filterDB>histology = 5</filterDB>
+                </value>
+            </values>
+            <filterDB>histology > -1</filterDB>
+        </filter>
+        <filter id="her2_status">
+            <name>HER2 status</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>0</id>
+                    <name>negative</name>
+                    <filterDB>her2_status = 0</filterDB>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>positive</name>
+                    <filterDB>her2_status = 1</filterDB>
+                </value>
+            </values>
+            <filterDB>her2_status > -1</filterDB>
+        </filter>
+        <filter id="esr_status">
+            <name>ESR status</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>0</id>
+                    <name>negative</name>
+                    <filterDB>esr_status = 0</filterDB>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>positive</name>
+                    <filterDB>esr_status = 1</filterDB>
+                </value>
+            </values>
+            <filterDB>esr_status > -1</filterDB>
+        </filter>
+        <filter id="pgr_status">
+            <name>PGR status</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>0</id>
+                    <name>negative</name>
+                    <filterDB>pgr_status = 0</filterDB>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>positive</name>
+                    <filterDB>pgr_status = 1</filterDB>
+                </value>
+            </values>
+            <filterDB>pgr_status > -1</filterDB>
+        </filter>
+        <filter id="tumor_size" specialfilter="true">
+            <name>Size (mm)</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>0</id>
+                    <name>0-9.9</name>
+                    <filterDB><![CDATA[ tumor_size >= 0 and tumor_size < 10 ]]></filterDB>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>10-19.9</name>
+                    <filterDB><![CDATA[ tumor_size >= 10 and tumor_size < 20 ]]></filterDB>
+                </value>
+                <value>
+                    <id>2</id>
+                    <name>20-39.9</name>
+                    <filterDB><![CDATA[ tumor_size >= 20 and tumor_size < 40 ]]></filterDB>
+                </value>
+                <value>
+                    <id>3</id>
+                    <name>40-99.9</name>
+                    <filterDB><![CDATA[ tumor_size >= 40 and tumor_size < 100 ]]></filterDB>
+                </value>
+                <value>
+                    <id>4</id>
+                    <name>100+</name>
+                    <filterDB><![CDATA[ tumor_size >= 100 ]]></filterDB>
+                </value>
+            </values>
+            <filterDB>tumor_size > -1</filterDB>
+        </filter>
+        <filter id="node_positive">
+            <name>Nodal status</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>0</id>
+                    <name>negative</name>
+                    <filterDB>node_positive = 0</filterDB>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>positive</name>
+                    <filterDB>node_positive = 1</filterDB>
+                </value>
+            </values>
+            <filterDB>node_positive > -1</filterDB>
+        </filter>
+        <filter id="stage">
+            <name>Stage</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>1</name>
+                    <filterDB>stage = 1</filterDB>
+                </value>
+                <value>
+                    <id>2</id>
+                    <name>2</name>
+                    <filterDB>stage = 2</filterDB>
+                </value>
+                <value>
+                    <id>3</id>
+                    <name>3</name>
+                    <filterDB>stage = 3</filterDB>
+                </value>
+                <value>
+                    <id>4</id>
+                    <name>4</name>
+                    <filterDB>stage = 4</filterDB>
+                </value>
+            </values>
+            <filterDB>stage > -1</filterDB>
+        </filter>
+        <filter id="grade">
+            <name>Grade</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>1</name>
+                    <filterDB>grade = 1</filterDB>
+                </value>
+                <value>
+                    <id>2</id>
+                    <name>2</name>
+                    <filterDB>grade = 2</filterDB>
+                </value>
+                <value>
+                    <id>3</id>
+                    <name>3</name>
+                    <filterDB>grade = 3</filterDB>
+                </value>
+                <value>
+                    <id>4</id>
+                    <name>4</name>
+                    <filterDB>grade = 4</filterDB>
+                </value>
+            </values>
+            <filterDB>grade > -1</filterDB>
+        </filter>
+        <filter id="stage_t">
+            <name>Stage T</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>1</name>
+                    <filterDB>stage_t = 1</filterDB>
+                </value>
+                <value>
+                    <id>2</id>
+                    <name>2</name>
+                    <filterDB>stage_t = 2</filterDB>
+                </value>
+                <value>
+                    <id>3</id>
+                    <name>3</name>
+                    <filterDB>stage_t = 3</filterDB>
+                </value>
+                <value>
+                    <id>4</id>
+                    <name>4</name>
+                    <filterDB>stage_t = 4</filterDB>
+                </value>
+            </values>
+            <filterDB>t > -1</filterDB>
+        </filter>
+        <filter id="stage_m">
+            <name>Stage M</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>0</id>
+                    <name>0</name>
+                    <filterDB>stage_m = 0</filterDB>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>1</name>
+                    <filterDB>stage_m = 1</filterDB>
+                </value>
+            </values>
+            <filterDB>m > -1</filterDB>
+        </filter>
+        <filter id="age" specialfilter="true">
+            <name>Age</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>0</id>
+                    <name>18-49.9</name>
+                    <filterDB><![CDATA[ age >= 0 and age < 50 ]]></filterDB>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>50-59.9</name>
+                    <filterDB><![CDATA[ age >= 50 and age < 60 ]]></filterDB>
+                </value>
+                <value>
+                    <id>2</id>
+                    <name>60-69.9</name>
+                    <filterDB><![CDATA[ age >= 60 and age < 70 ]]></filterDB>
+                </value>
+                <value>
+                    <id>3</id>
+                    <name>70-79.9</name>
+                    <filterDB><![CDATA[ age >= 70 and age < 80 ]]></filterDB>
+                </value>
+                <value>
+                    <id>4</id>
+                    <name>80+</name>
+                    <filterDB><![CDATA[ age >= 80 ]]></filterDB>
+                </value>
+            </values>
+            <filterDB>age > -1</filterDB>
+        </filter>
+        <filter id="sex">
+            <name>Sex</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>0</id>
+                    <name>female</name>
+                    <filterDB>sex = 0</filterDB>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>male</name>
+                    <filterDB>sex = 1</filterDB>
+                </value>
+            </values>
+            <filterDB>sex > -1</filterDB>
+        </filter>
+        <filter id="race">
+            <name>Race</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>white</name>
+                    <filterDB>race = 1</filterDB>
+                </value>
+                <value>
+                    <id>2</id>
+                    <name>black</name>
+                    <filterDB>race = 2</filterDB>
+                </value>
+                <value>
+                    <id>3</id>
+                    <name>asian/others</name>
+                    <filterDB>race = 3</filterDB>
+                </value>
+            </values>
+            <filterDB>race > -1</filterDB>
+        </filter>
+        <filter id="diagnosis_year" specialfilter="true">
+            <name>Diagnosis year</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>0</id>
+                    <name>2000-04</name>
+                    <filterDB><![CDATA[ diagnosis_year >= 2000 and diagnosis_year < 2005 ]]></filterDB>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>2005-09</name>
+                    <filterDB><![CDATA[ diagnosis_year >= 2005 and diagnosis_year < 2010 ]]></filterDB>
+                </value>
+                <value>
+                    <id>2</id>
+                    <name>2010-14</name>
+                    <filterDB><![CDATA[ diagnosis_year >= 2010 and diagnosis_year < 2015 ]]></filterDB>
+                </value>
+                <value>
+                    <id>3</id>
+                    <name>2015-19</name>
+                    <filterDB><![CDATA[ diagnosis_year >= 2015 and diagnosis_year < 2019 ]]></filterDB>
+                </value>
+            </values>
+            <filterDB>diagnosis_year > -1</filterDB>
+        </filter>
+        <filter id="surgery">
+            <name>Surgery</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>0</id>
+                    <name>no surgery</name>
+                    <filterDB>surgery = 0</filterDB>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>surgery performed</name>
+                    <filterDB>surgery = 1</filterDB>
+                </value>
+            </values>
+            <filterDB>surgery > -1</filterDB>
+        </filter>
+        <filter id="chemotherapy">
+            <name>Chemotherapy</name>
+            <input_type>select</input_type>
+            <style_class>myselect</style_class>
+            <values>
+                <value>
+                    <id>false</id>
+                    <name>all</name>
+                </value>
+                <value>
+                    <id>0</id>
+                    <name>no</name>
+                    <filterDB>chemotherapy = 0</filterDB>
+                </value>
+                <value>
+                    <id>1</id>
+                    <name>yes</name>
+                    <filterDB>chemotherapy = 1</filterDB>
+                </value>
+            </values>
+            <filterDB>chemotherapy > -1</filterDB>
+        </filter>
+        <filter id="histology_multivariate" specialfilter="true">
+            <name>Histology</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>histology > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="her2_status_multivariate" specialfilter="true">
+            <name>HER2 status</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>her2_status > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="esr_status_multivariate" specialfilter="true">
+            <name>ESR status</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>esr_status > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="pgr_status_multivariate" specialfilter="true">
+            <name>PGR status</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>pgr_status > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="tumor_size_multivariate" specialfilter="true">
+            <name>Size (mm)</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>tumor_size > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="node_positive_multivariate" specialfilter="true">
+            <name>Nodal status</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>node_positive > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="stage_multivariate" specialfilter="true">
+            <name>Stage</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>stage > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="grade_multivariate" specialfilter="true">
+            <name>Grade</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>grade > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="stage_t_multivariate" specialfilter="true">
+            <name>Stage T</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>stage_t > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="stage_m_multivariate" specialfilter="true">
+            <name>Stage M</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>stage_m > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="age_multivariate" specialfilter="true">
+            <name>Age</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>age > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="sex_multivariate" specialfilter="true">
+            <name>Sex</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>sex > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="race_multivariate" specialfilter="true">
+            <name>Race</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>race > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="diagnosis_year_multivariate" specialfilter="true">
+            <name>Diagnosis year</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>diagnosis_year > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="surgery_multivariate" specialfilter="true">
+            <name>Surgery</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>surgery > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+        <filter id="chemotherapy_multivariate" specialfilter="true">
+            <name>Chemotherapy</name>
+            <input_type>checkbox</input_type>
+            <style_class>multivariate</style_class>
+            <multivariate>true</multivariate>
+            <values>
+                <value>
+                    <id>true</id>
+                    <filterDB>chemotherapy > -1</filterDB>
+                </value>
+            </values>
+        </filter>
+    </filters>
+</analysis>
