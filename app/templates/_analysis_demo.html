@@ -1,0 +1,71 @@
+<div class="result-heading">
+  <span class="badge">Demo results</span>
+  <span class="muted">Illustrative data only</span>
+</div>
+<h3>Kaplan-Meier survival curve</h3>
+<div class="plot">
+  <svg viewBox="0 0 760 360" role="img" aria-labelledby="demo-plot-title demo-plot-description">
+    <title id="demo-plot-title">Example Kaplan-Meier survival curves</title>
+    <desc id="demo-plot-description">
+      Dummy survival probabilities for two illustrative groups over 48 months.
+      Group A ends at 72 percent and Group B at 48 percent. These are not calculated results.
+    </desc>
+    <g class="demo-grid">
+      <path d="M 65 35 H 725 M 65 95 H 725 M 65 155 H 725 M 65 215 H 725 M 65 275 H 725"/>
+    </g>
+    <path class="demo-axis" d="M 65 35 V 275 H 725"/>
+    <g class="demo-ticks" text-anchor="end">
+      <text x="55" y="40">1.00</text>
+      <text x="55" y="100">0.75</text>
+      <text x="55" y="160">0.50</text>
+      <text x="55" y="220">0.25</text>
+      <text x="55" y="280">0.00</text>
+    </g>
+    <g class="demo-ticks" text-anchor="middle">
+      <text x="65" y="300">0</text>
+      <text x="230" y="300">12</text>
+      <text x="395" y="300">24</text>
+      <text x="560" y="300">36</text>
+      <text x="725" y="300">48</text>
+      <text x="395" y="335">Follow-up (months)</text>
+      <text transform="translate(16 155) rotate(-90)">Survival probability</text>
+    </g>
+    <path class="demo-curve demo-group-a"
+          d="M 65 35 H 120 V 40 H 175 V 47 H 230 V 54 H 285 V 61 H 340 V 66 H 395 V 73 H 450 V 80 H 505 V 85 H 560 V 90 H 615 V 95 H 670 V 102.2 H 725"/>
+    <path class="demo-curve demo-group-b"
+          d="M 65 35 H 106 V 45 H 161 V 59 H 216 V 73 H 271 V 85 H 326 V 97 H 381 V 109 H 436 V 121 H 491 V 131 H 546 V 140 H 601 V 150 H 656 V 159.8 H 725"/>
+    <g class="demo-ticks">
+      <path class="demo-curve demo-group-a" d="M 465 20 H 490"/>
+      <text x="498" y="24">Group A (n=120)</text>
+      <path class="demo-curve demo-group-b" d="M 610 20 H 635"/>
+      <text x="643" y="24">Group B (n=120)</text>
+    </g>
+  </svg>
+</div>
+<div class="demo-details">
+  <section aria-labelledby="demo-settings-heading">
+    <h3 id="demo-settings-heading">Analysis settings</h3>
+    <dl>
+      <dt>Survival</dt><dd>Overall survival</dd>
+      <dt>Follow up threshold</dt><dd>48 months</dd>
+      <dt>Cox regression</dt><dd>Univariate</dd>
+    </dl>
+  </section>
+  <section aria-labelledby="demo-filters-heading">
+    <h3 id="demo-filters-heading">Patient filters</h3>
+    <dl>
+      <dt>Histology</dt><dd>Breast invasive carcinoma (NST)</dd>
+      <dt>Grade</dt><dd>2</dd>
+      <dt>Stage</dt><dd>2</dd>
+    </dl>
+  </section>
+  <section aria-labelledby="demo-results-heading">
+    <h3 id="demo-results-heading">Results</h3>
+    <dl>
+      <dt>p value</dt><dd>0.0032</dd>
+      <dt>Hazard rate</dt><dd>0.012 per month</dd>
+      <dt>FDR</dt><dd>0.0096</dd>
+    </dl>
+  </section>
+</div>
+<p class="hint">All curves, settings, filters, and statistics shown here are dummy data for the wireframe.</p>

@@ -1,0 +1,50 @@
+<form id="analysis-form">
+  <section>
+    <h2>Analysis settings</h2>
+      <label class="field settings-row" for="survival">
+        <span>Survival:</span>
+        <select id="survival" name="survival">
+          <option value="os">Overall survival</option>
+          <option value="rfs">Relapse free survival</option>
+        </select>
+      </label>
+      <label class="field settings-row" for="follow-up">
+        <span>Follow up threshold:</span>
+        <select id="follow-up" name="follow_up_limit">
+          <option value="" {% if follow_up_limit is none %}selected{% endif %}>All</option>
+          {% for months in range(2, 49, 2) %}
+          <option value="{{ months }}" {% if follow_up_limit == months %}selected{% endif %}>{{ months }} months</option>
+          {% endfor %}
+          {% if follow_up_limit is not none and follow_up_limit not in range(2, 49, 2) %}
+          <option value="{{ follow_up_limit }}" selected>{{ follow_up_limit }} (saved limit)</option>
+          {% endif %}
+        </select>
+      </label>
+      <div class="field settings-row" role="group" aria-labelledby="cox-label">
+        <span id="cox-label">Cox regression:</span>
+        <div class="regression-choices">
+          <label><input type="radio" name="cox_regression" value="univariate"> Univariate</label>
+          <label><input type="radio" name="cox_regression" value="multivariate"> Multivariate</label>
+        </div>
+      </div>
+      <label class="field settings-row" for="grouping"><span>Group patients by:</span>
+        <select id="grouping" name="grouping">
+        {% for variable in variables %}<option value="{{ variable }}" {% if grouping == variable %}selected{% endif %}>{{ variable | capitalize }}</option>{% endfor %}
+        </select>
+      </label>
+  </section>
+  <section>
+    <h2>Patient filters</h2>
+      {% for variable in ('histology', 'stage', 'grade') %}
+      <fieldset class="field filter-group">
+        <legend>{{ variable | capitalize }}</legend>
+          {% for value in range(1, 5) %}
+          <label><input type="checkbox" name="{{ variable }}" value="{{ value }}" {% if value in selected_filters.get(variable, []) %}checked{% endif %}> {{ value }}</label>
+          {% endfor %}
+      </fieldset>
+      {% endfor %}
+  </section>
+  <button id="run" class="primary-button" type="submit">Run analysis <span aria-hidden="true">→</span></button>
+  <p id="error" class="error-message" role="alert" hidden></p>
+  <noscript><p>Enable JavaScript to run an analysis, or use the <a href="/docs">API documentation</a>.</p></noscript>
+</form>

@@ -1,0 +1,36 @@
+services:
+  api:
+    build: .
+    pull_policy: never
+    volumes:
+      - ./app:/app/app:ro
+    environment:
+      DATABASE_URL: ${KMPLOT_SOURCE_DOCKER_URL:?Set KMPLOT_SOURCE_DOCKER_URL to the existing KMplot database URL reachable from Docker}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      ONKOBANK_AUTH_BASE_URL: ${ONKOBANK_AUTH_BASE_URL:-http://host.docker.internal:8081}
+      ONKOBANK_INTERNAL_AUTH_KEY: ${ONKOBANK_INTERNAL_AUTH_KEY:-}
+      ONKOBANK_AUTH_APPLICATION_ID: ${ONKOBANK_AUTH_APPLICATION_ID:-bff95a32-ea98-49b6-8140-3bb5e6413b17}
+      ONKOBANK_KMPLOT_DB_URL: ${ONKOBANK_KMPLOT_DB_URL}
+    ports:
+      - "8000:8000"
+    depends_on:
+      onkobank-kmplot-db:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+  onkobank-kmplot-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./migrations/results/001_create_analyses.sql:/docker-entrypoint-initdb.d/001_create_analyses.sql:ro
+      - ./migrations/results/002_create_auth_sessions.sql:/docker-entrypoint-initdb.d/002_create_auth_sessions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U onkobank_kmplot -d onkobank_kmplot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

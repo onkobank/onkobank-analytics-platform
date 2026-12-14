@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="analysis-layout">
+  <div class="input-column">{% include '_analysis_form.html' %}</div>
+  <section class="card results-card" aria-labelledby="results-heading">
+    <div class="card-heading"><h2 id="results-heading">Analysis results</h2><span class="muted">Kaplan–Meier</span></div>
+    <p id="stale-notice" class="stale-notice" hidden>Settings have changed. Run the analysis to update these results.</p>
+    <p id="status" class="run-status" role="status" aria-live="polite" hidden></p>
+    <div id="results-content" class="card-body" data-has-results="{{ 'true' if analysis is defined else 'false' }}">
+    {% if analysis is defined %}{% include '_analysis_results.html' %}{% else %}
+      <div class="empty-state"><p>Choose your settings and run an analysis to see results.</p></div>
+    {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

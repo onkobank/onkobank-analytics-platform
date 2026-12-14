@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Analytics Platform · OnkoBank{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>What is OnkBank Analytics Platform?</h1>
+  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vitae lorem sed justo consequat tincidunt.</p>
+</div>
+<hr class="landing-divider">
+{% set rnaseq = [
+  ('bladder', 'bladder cancer'), ('brain', 'brain cancer'),
+  ('colon', 'colon cancer'), ('liver', 'liver cancer'),
+  ('ovarian', 'ovarian cancer'), ('pancreatic', 'pancreatic cancer'),
+  ('skin', 'skin cancer'), ('renal', 'renal carcinoma')
+] %}
+{% set protein = [('breast', 'breast cancer'), ('pan', 'pan-cancer'), ('liver', 'liver cancer')] %}
+{% for group, label, cancers in [('rnaseq', 'RNAseq', rnaseq), ('protein', 'Protein', protein)] %}
+<section class="dataset-group" aria-labelledby="{{ group }}-heading">
+  <h2 id="{{ group }}-heading">{{ label }}</h2>
+  <div class="dataset-grid">
+    {% for color, cancer in cancers %}
+      {% if cancer == 'breast cancer' %}
+        <a class="dataset-button dataset-{{ color }}" href="{{ url_for('start_analysis') }}" aria-describedby="protein-note">Start analysis for {{ cancer }}</a>
+      {% else %}
+        <button class="dataset-button dataset-{{ color }}" type="button" disabled>Start analysis for {{ cancer }}</button>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if group == 'protein' %}
+    <p id="protein-note" class="hint">Breast cancer opens the existing breast clinical wireframe. The other options are unavailable.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

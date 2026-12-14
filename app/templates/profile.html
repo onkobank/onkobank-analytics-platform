@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Profile · OnkoBank{% endblock %}
+{% block content %}
+<div class="account-page">
+  <h1>Profile</h1>
+  <div class="card card-body">
+    {% set profile = request.state.profile %}
+    <dl class="profile-details">
+      <dt>Username</dt><dd>{{ profile.username or 'Not provided' }}</dd>
+      <dt>Email</dt><dd>{{ profile.email or 'Not provided' }}</dd>
+      <dt>Institute</dt><dd>{{ profile.institute or 'Not provided' }}</dd>
+      <dt>License</dt><dd>{{ profile.license or 'Not provided' }}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

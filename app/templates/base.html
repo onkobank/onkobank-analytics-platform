@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Survival analysis · OnkoBank{% endblock %}</title>
+  <link rel="icon" type="image/png" href="/static/favicon.ico?v=2">
+  <link rel="icon" href="/static/favicon-light.2e21f504de.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/onkobank_logo_0.png" type="image/png" sizes="48x48">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" sizes="180x180">
+  <link rel="stylesheet" href="{{ url_for('static', path='workspace.css') }}">
+  <script src="{{ url_for('static', path='workspace.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="header">
+    <button class="menu-toggle" id="menu-toggle" aria-controls="navigation" aria-expanded="true" aria-label="Hide navigation">☰</button>
+    <a class="brand" href="/"><img src="{{ url_for('static', path='onkobank_logo_0.png') }}" alt=""><span>OnkoBank</span></a>
+    <span class="header-label">Clinical survival analysis</span>
+    <div class="header-account">
+      {% if request.state.profile %}
+        <a class="header-account-link" href="{{ url_for('show_profile') }}">Profile</a>
+        <form method="post" action="{{ url_for('logout') }}">
+          <button class="header-account-link" type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a class="header-account-link" href="{{ url_for('show_login') }}">Log in</a>
+      {% endif %}
+    </div>
+  </header>
+  <div class="app-layout">
+    <button class="backdrop" id="backdrop" aria-label="Close navigation" hidden></button>
+    <aside class="sidebar" id="navigation">
+      <p class="nav-heading">WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        <a class="nav-link{% if request.url.path == '/' %} active{% endif %}" href="/"{% if request.url.path == '/' %} aria-current="page"{% endif %}>Home</a>
+        <a class="nav-link{% if request.url.path.startswith('/analyses/') or request.url.path == '/analysis/start' %} active{% endif %}" href="{{ url_for('start_analysis') }}"{% if request.url.path == '/analysis/start' %} aria-current="page"{% endif %}><span aria-hidden="true">▥</span> Analysis</a>
+        <a class="nav-link" href="/docs"><span aria-hidden="true">⌘</span> API documentation</a>
+      </nav>
+      <p class="sidebar-note">OnkoBank<br>Survival analysis platform</p>
+    </aside>
+    <main id="main" class="workspace">{% block content %}{% endblock %}</main>
+  </div>
+</body>
+</html>

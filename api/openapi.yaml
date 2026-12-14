@@ -1,0 +1,533 @@
+openapi: 3.1.0
+info:
+  title: KMplot Analysis API
+  description: Survival analysis and probe-quality services for KMplot.
+  version: 1.0.0
+paths:
+  /health/live:
+    get:
+      summary: Live
+      operationId: live_health_live_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Live Health Live Get
+  /health/ready:
+    get:
+      summary: Ready
+      operationId: ready_health_ready_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Ready Health Ready Get
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/probequality/{term}:
+    get:
+      summary: Probe Quality
+      operationId: probe_quality_api_v1_probequality__term__get
+      parameters:
+      - name: term
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9_.-]+$
+          title: Term
+      - name: probe_set_option
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/ProbeSetOption'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProbeQualityResponse'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+  /api/v1/analyses:
+    post:
+      summary: Create Analysis
+      operationId: create_analysis_api_v1_analyses_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalysisCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisCreated'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/analyses/{analysis_id}:
+    get:
+      summary: Get Analysis
+      operationId: get_analysis_api_v1_analyses__analysis_id__get
+      parameters:
+      - name: analysis_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Analysis Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisMetadata'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/analyses/{analysis_id}/result:
+    get:
+      summary: Get Analysis Result
+      operationId: get_analysis_result_api_v1_analyses__analysis_id__result_get
+      parameters:
+      - name: analysis_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Analysis Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisResult'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /analyses/{analysis_id}:
+    get:
+      summary: Display Analysis
+      operationId: display_analysis_analyses__analysis_id__get
+      parameters:
+      - name: analysis_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Analysis Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            text/html:
+              schema:
+                type: string
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    AnalysisCreate:
+      properties:
+        analysis:
+          type: string
+          const: kaplan_meier
+          title: Analysis
+        dataset:
+          type: string
+          const: breast_clinical
+          title: Dataset
+        filters:
+          items:
+            $ref: '#/components/schemas/ClinicalFilter'
+          type: array
+          title: Filters
+        settings:
+          $ref: '#/components/schemas/KaplanMeierSettings'
+      additionalProperties: false
+      type: object
+      required:
+      - analysis
+      - dataset
+      - settings
+      title: AnalysisCreate
+    AnalysisCreated:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        analysis:
+          type: string
+          const: kaplan_meier
+          title: Analysis
+        status:
+          type: string
+          const: completed
+          title: Status
+        links:
+          $ref: '#/components/schemas/AnalysisLinks'
+      type: object
+      required:
+      - id
+      - analysis
+      - status
+      - links
+      title: AnalysisCreated
+    AnalysisLinks:
+      properties:
+        self:
+          type: string
+          title: Self
+        result:
+          type: string
+          title: Result
+        display:
+          type: string
+          title: Display
+      type: object
+      required:
+      - self
+      - result
+      - display
+      title: AnalysisLinks
+    AnalysisMetadata:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        analysis:
+          type: string
+          title: Analysis
+        status:
+          type: string
+          title: Status
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        request:
+          additionalProperties: true
+          type: object
+          title: Request
+        counts:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Counts
+        warnings:
+          items:
+            type: string
+          type: array
+          title: Warnings
+        links:
+          $ref: '#/components/schemas/AnalysisLinks'
+      type: object
+      required:
+      - id
+      - analysis
+      - status
+      - created_at
+      - request
+      - counts
+      - warnings
+      - links
+      title: AnalysisMetadata
+    AnalysisResult:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        schema_version:
+          type: string
+          title: Schema Version
+        artifact:
+          additionalProperties: true
+          type: object
+          title: Artifact
+      type: object
+      required:
+      - id
+      - schema_version
+      - artifact
+      title: AnalysisResult
+    ClinicalFilter:
+      properties:
+        variable:
+          type: string
+          enum:
+          - histology
+          - stage
+          - grade
+          title: Variable
+        values:
+          items:
+            type: integer
+          type: array
+          minItems: 1
+          title: Values
+      additionalProperties: false
+      type: object
+      required:
+      - variable
+      - values
+      title: ClinicalFilter
+    ClinicalGrouping:
+      properties:
+        type:
+          type: string
+          const: clinical
+          title: Type
+        variable:
+          type: string
+          enum:
+          - histology
+          - stage
+          - grade
+          title: Variable
+      additionalProperties: false
+      type: object
+      required:
+      - type
+      - variable
+      title: ClinicalGrouping
+    ErrorResponse:
+      properties:
+        code:
+          type: string
+          title: Code
+        message:
+          type: string
+          title: Message
+        requestId:
+          type: string
+          title: Requestid
+      type: object
+      required:
+      - code
+      - message
+      - requestId
+      title: ErrorResponse
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    KaplanMeierSettings:
+      properties:
+        survival:
+          type: string
+          const: os
+          title: Survival
+        follow_up_limit:
+          anyOf:
+          - type: number
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Follow Up Limit
+        grouping:
+          $ref: '#/components/schemas/ClinicalGrouping'
+      additionalProperties: false
+      type: object
+      required:
+      - survival
+      - grouping
+      title: KaplanMeierSettings
+    MatchType:
+      type: string
+      enum:
+      - probe_id
+      - gene_symbol
+      title: MatchType
+    ProbeQuality:
+      properties:
+        probeId:
+          type: string
+          title: Probeid
+        geneSymbols:
+          items:
+            type: string
+          type: array
+          title: Genesymbols
+        platform:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Platform
+        probeCount:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Probecount
+        specificity:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Specificity
+        coverage:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Coverage
+        robust:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Robust
+        overallScore:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Overallscore
+        bestProbe:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Bestprobe
+      type: object
+      required:
+      - probeId
+      - geneSymbols
+      title: ProbeQuality
+    ProbeQualityResponse:
+      properties:
+        query:
+          type: string
+          title: Query
+        matchType:
+          $ref: '#/components/schemas/MatchType'
+        probes:
+          items:
+            $ref: '#/components/schemas/ProbeQuality'
+          type: array
+          title: Probes
+      type: object
+      required:
+      - query
+      - matchType
+      - probes
+      title: ProbeQualityResponse
+    ProbeSetOption:
+      type: string
+      enum:
+      - user_selected
+      - all_values
+      - jetset
+      title: ProbeSetOption
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError

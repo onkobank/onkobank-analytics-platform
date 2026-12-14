@@ -1,0 +1,11 @@
+<div class="result-heading"><span class="badge">Completed</span><a href="/analyses/{{ analysis.id }}">Saved result ↗</a></div>
+<p class="analysis-reference">Analysis {{ analysis.id }}</p>
+<div class="plot">{{ plot_svg | safe }}</div>
+<div class="summary-heading"><h3>Group statistics</h3><span class="muted">Kaplan–Meier estimates</span></div>
+<div class="table-scroll"><table>
+  <thead><tr><th>Group</th><th>Patients</th><th>Events</th><th>Median survival</th></tr></thead>
+  <tbody>{% for group in analysis.artifact.groups %}
+    <tr><td>{{ group.label }}</td><td>{{ group.patient_count }}</td><td>{{ group.event_count }}</td><td>{{ group.median_survival if group.median_reached else 'Not reached' }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% if analysis.warnings %}<div class="warnings"><h3>Data notes</h3>{% for warning in analysis.warnings %}<p>{{ warning }}</p>{% endfor %}</div>{% endif %}

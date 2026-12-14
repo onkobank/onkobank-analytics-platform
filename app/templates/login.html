@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Log in · OnkoBank{% endblock %}
+{% block content %}
+<div class="account-page">
+  <h1>Log in</h1>
+  <div class="card card-body">
+    {% if message %}<p class="error-message" role="alert">{{ message }}</p>{% endif %}
+    {% if available %}
+      <form method="post" action="{{ url_for('submit_login') }}">
+        <label class="field" for="username">
+          Username
+          <input id="username" name="username" autocomplete="username" required>
+        </label>
+        <label class="field" for="password">
+          Password
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="primary-button" type="submit">Log in</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

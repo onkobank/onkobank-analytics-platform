@@ -1,0 +1,42 @@
+[project]
+name = "kmplot-api"
+version = "0.1.0"
+description = "KMplot probe-quality API"
+requires-python = ">=3.12"
+dependencies = [
+  "asyncpg>=0.31.0,<0.32",
+  "fastapi>=0.142.2,<0.143",
+  "httpx2>=2.13.1,<2.14",
+  "jinja2>=3.1.6,<3.2",
+  "lifelines>=0.30.0,<0.31",
+  "pydantic-settings>=2.15.0,<2.16",
+  "sqlalchemy[asyncio]>=2.1.1,<2.2",
+  "uvicorn[standard]>=0.54.0,<0.55",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["templates/*.html", "static/*"]
+
+[dependency-groups]
+dev = [
+  "pytest>=9.1.1,<9.2",
+  "pytest-asyncio>=1.4.0,<1.5",
+  "pyyaml>=6.0.3,<6.1",
+  "ruff>=0.14.0,<0.15",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = ["integration: requires a disposable PostgreSQL database"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
